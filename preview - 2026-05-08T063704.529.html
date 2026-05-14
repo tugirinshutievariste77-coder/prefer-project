@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>AI System</title>
+
+<style>
+body{margin:0;font-family:Arial;background:#1e3a8a;color:white}
+.header{text-align:center;padding:20px}
+.container{padding:20px}
+input,button{width:100%;padding:10px;margin-top:10px;border:none;border-radius:6px}
+button{background:#22c55e;color:white}
+</style>
+</head>
+
+<body>
+
+<div class="header">👨‍🎓 AI Create Account</div>
+
+<div class="container">
+
+<input id="name" placeholder="Name">
+<input id="account" placeholder="Account">
+
+<button onclick="create()">Create Account</button>
+
+</div>
+
+<script>
+
+function getDB(){
+    return JSON.parse(localStorage.getItem("transactions")) || [];
+}
+
+function saveDB(data){
+    localStorage.setItem("transactions", JSON.stringify(data));
+    localStorage.setItem("reportUpdate", Date.now());
+}
+
+function create(){
+
+    let name = document.getElementById("name").value;
+    let account = document.getElementById("account").value;
+
+    let db = getDB();
+
+    db.push({
+        type:"Create Account",
+        name:name,
+        account:account,
+        amount:0,
+        source:"ai"
+    });
+
+    saveDB(db);
+
+    alert("Account created");
+}
+
+</script>
+
+</body>
+</html>

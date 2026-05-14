@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Animated Settings</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:Arial;
+    background:linear-gradient(135deg,#020617,#0f172a,#1e3a8a);
+    color:white;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    overflow:hidden;
+}
+
+/* ANIMATED BACKGROUND */
+body::before{
+    content:"";
+    position:absolute;
+    width:600px;
+    height:600px;
+    background:rgba(59,130,246,0.2);
+    border-radius:50%;
+    top:-200px;
+    left:-200px;
+    animation:move 8s infinite alternate;
+}
+
+@keyframes move{
+    from{
+        transform:translateY(0px);
+    }
+    to{
+        transform:translateY(80px);
+    }
+}
+
+/* SETTINGS BOX */
+.box{
+    position:relative;
+    width:420px;
+    background:rgba(255,255,255,0.08);
+    backdrop-filter:blur(10px);
+    padding:30px;
+    border-radius:20px;
+    box-shadow:0 0 25px rgba(0,0,0,0.4);
+
+    animation:fadeIn 1s ease;
+}
+
+@keyframes fadeIn{
+    from{
+        opacity:0;
+        transform:translateY(40px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+h2{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+/* INPUTS */
+label{
+    display:block;
+    margin-top:15px;
+}
+
+input,select{
+    width:100%;
+    padding:12px;
+    margin-top:8px;
+    border:none;
+    border-radius:10px;
+    outline:none;
+    transition:0.3s;
+}
+
+input:focus,
+select:focus{
+    transform:scale(1.03);
+    box-shadow:0 0 10px #3b82f6;
+}
+
+/* BUTTON */
+button{
+    width:100%;
+    padding:14px;
+    margin-top:25px;
+    border:none;
+    border-radius:12px;
+    background:#2563eb;
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{
+    background:#1d4ed8;
+    transform:scale(1.05);
+}
+
+/* MESSAGE */
+#message{
+    text-align:center;
+    margin-top:15px;
+    color:lightgreen;
+    font-weight:bold;
+    opacity:0;
+    transition:0.5s;
+}
+
+.show{
+    opacity:1 !important;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="box">
+
+<h2> Settings</h2>
+
+<label>School Name</label>
+<input type="text" id="school" placeholder="Enter school name">
+
+<label>Currency</label>
+<select id="currency">
+<option>RWF</option>
+<option>USD</option>
+<option>EUR</option>
+</select>
+
+<label>Admin Password</label>
+<input type="password"id="oldPassword"placeholder="Old Password">
+
+<input
+type="password"
+id="newPassword"
+placeholder="New Password">
+<label>Theme</label>
+<select id="theme">
+<option>Dark Mode</option>
+<option>Light Mode</option>
+</select>
+
+<button onclick="saveSettings()">Save Settings</button>
+
+<div id="message">Settings Saved Successfully </div>
+
+</div>
+
+<script>
+
+function saveSettings(){
+
+    let school = document.getElementById("school").value;
+    let currency = document.getElementById("currency").value;
+    let password = document.getElementById("password").value;
+    let theme = document.getElementById("theme").value;
+
+    // SAVE
+    localStorage.setItem("school",school);
+    localStorage.setItem("currency",currency);
+    localStorage.setItem("password",password);
+    localStorage.setItem("theme",theme);
+
+    // THEME
+    if(theme == "Light Mode"){
+        document.body.style.background =
+        "linear-gradient(135deg,#ffffff,#dbeafe)";
+        document.body.style.color = "black";
+    }
+    else{
+        document.body.style.background =
+        "linear-gradient(135deg,#020617,#0f172a,#1e3a8a)";
+        document.body.style.color = "white";
+    }
+
+    // SHOW MESSAGE
+    let message = document.getElementById("message");
+
+    message.classList.add("show");
+
+    setTimeout(function(){
+        message.classList.remove("show");
+    },3000);
+}
+
+
+
+/* DEFAULT PASSWORD */
+if(!localStorage.getItem("password")){
+
+    localStorage.setItem(
+        "password",
+        "admin123"
+    );
+}
+
+/* SAVE SETTINGS */
+function saveSettings(){
+
+    let school =
+    document.getElementById("school").value;
+
+    let currency =
+    document.getElementById("currency").value;
+
+    let oldPassword =
+    document.getElementById("oldPassword").value;
+
+    let newPassword =
+    document.getElementById("newPassword").value;
+
+    let theme =
+    document.getElementById("theme").value;
+
+    let savedPassword =
+    localStorage.getItem("password");
+
+    /* CHECK OLD PASSWORD */
+    if(oldPassword !== savedPassword){
+
+        alert("Old Password is Wrong");
+        return;
+    }
+
+    /* SAVE SETTINGS */
+    localStorage.setItem(
+        "school",
+        school
+    );
+
+    localStorage.setItem(
+        "currency",
+        currency
+    );
+
+    /* CHANGE PASSWORD */
+    if(newPassword != ""){
+
+        localStorage.setItem(
+            "password",
+            newPassword
+        );
+    }
+
+    localStorage.setItem(
+        "theme",
+        theme
+    );
+
+    localStorage.setItem(
+        "reportUpdate",
+        Date.now()
+    );
+
+    alert("Settings Saved Successfully");
+
+    /* CLEAR INPUTS */
+    document.getElementById("oldPassword").value = "";
+    document.getElementById("newPassword").value = "";
+}
+
+/* LOAD SETTINGS */
+window.onload = function(){
+
+    document.getElementById("school").value =
+    localStorage.getItem("school")
+    || "";
+
+    document.getElementById("currency").value =
+    localStorage.getItem("currency")
+    || "RWF";
+
+    document.getElementById("theme").value =
+    localStorage.getItem("theme")
+    || "Dark Mode";
+}
+
+
+// LOAD SETTINGS
+window.onload = function(){
+
+    document.getElementById("school").value =
+    localStorage.getItem("school") || "";
+
+    document.getElementById("currency").value =
+    localStorage.getItem("currency") || "RWF";
+
+    document.getElementById("password").value =
+    localStorage.getItem("password") || "";
+
+    document.getElementById("theme").value =
+    localStorage.getItem("theme") || "Dark Mode";
+}
+
+</script><footer>
+<a href="first page full project.html">home</a></footer>
+</body>
+</html>

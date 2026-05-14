@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>MoMo System</title>
+
+<style>
+body{margin:0;font-family:Arial;background:#064e3b;color:white}
+.header{text-align:center;padding:20px;background:rgba(255,255,255,0.1)}
+.container{padding:20px}
+.card{background:rgba(255,255,255,0.08);padding:20px;margin-bottom:15px;border-radius:10px}
+input,button{width:100%;padding:10px;margin-top:10px;border:none;border-radius:6px}
+button{background:#22c55e;color:white;font-weight:bold;cursor:pointer}
+button:hover{background:#16a34a}
+</style>
+</head>
+
+<body>
+
+<div class="header">💳 MoMo System</div>
+
+<div class="container">
+
+<div class="card">
+<h3>Deposit</h3>
+<input id="depositAmount" type="number">
+<button onclick="deposit()">Deposit</button>
+</div>
+
+<div class="card">
+<h3>Withdraw</h3>
+<input id="withdrawAmount" type="number">
+<button onclick="withdraw()">Withdraw</button>
+</div>
+
+<div class="card">
+<h3>Transfer</h3>
+<input id="receiver" placeholder="Receiver">
+<input id="transferAmount" type="number">
+<button onclick="transfer()">Transfer</button>
+</div>
+
+</div>
+
+<script>
+
+function getDB(){
+    return JSON.parse(localStorage.getItem("transactions")) || [];
+}
+
+function saveDB(data){
+    localStorage.setItem("transactions", JSON.stringify(data));
+    localStorage.setItem("reportUpdate", Date.now());
+}
+
+function deposit(){
+    let amount = Number(document.getElementById("depositAmount").value);
+
+    let db = getDB();
+    db.push({type:"Deposit", name:"MoMo", amount:amount, source:"momo"});
+
+    saveDB(db);
+    alert("Deposit done");
+}
+
+function withdraw(){
+    let amount = Number(document.getElementById("withdrawAmount").value);
+
+    let db = getDB();
+    db.push({type:"Withdraw", name:"MoMo", amount:amount, source:"momo"});
+
+    saveDB(db);
+    alert("Withdraw done");
+}
+
+function transfer(){
+    let receiver = document.getElementById("receiver").value;
+    let amount = Number(document.getElementById("transferAmount").value);
+
+    let db = getDB();
+    db.push({type:"Transfer", name:receiver, amount:amount, source:"momo"});
+
+    saveDB(db);
+    alert("Transfer done");
+}
+
+</script>
+
+</body>
+</html>

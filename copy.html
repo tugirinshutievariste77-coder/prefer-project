@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>PREFER Home Dashboard</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial;
+    background:linear-gradient(135deg,#050505,#02255b);
+    color:white;
+}
+
+/* HEADER */
+.header{
+    text-align:left;
+    padding:25px;
+    font-size:24px;
+    font-weight:bold;
+}
+
+/* GRID */
+.container{
+    max-width:1000px;
+    margin:auto;
+    padding:20px;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:20px;
+}
+
+/* CARD */
+.card{
+    background:rgba(255,255,255,0.08);
+    padding:20px;
+    border-radius:12px;
+    text-align:center;
+    transition:0.3s;
+}
+
+.card:hover{
+    transform:scale(1.05);
+    background:rgba(255,255,255,0.15);
+}
+
+/* BUTTON LINK */
+a{
+    display:block;
+    margin-top:15px;
+    padding:12px;
+    border-radius:8px;
+    text-decoration:none;
+    font-weight:bold;
+    color:white;
+    background:#3b82f6;
+    transition:0.3s;
+}
+
+a:hover{
+    background:#2563eb;
+}</style>
+
+</head>
+
+<body>
+<div class="header"><img src="u.svg" class="logo"> POCKET MONEY MANAGEMENT SYSTEM </div>
+<div class="container">
+
+<div class="grid">
+<!-- SMART SYSTEM -->
+<div class="card">
+    <h2>📊 Smart School System</h2>
+    <p>this is where student can see</p>
+    <a href="ai.html">Open Smart System</a>
+</div>
+
+<!-- MOMO SYSTEM -->
+<div class="card">
+    <h2>MoMo Payment System</h2>
+    <p>Deposit money, send payments & transactions</p>
+    <a href="momo.html">Open MoMo System</a>
+</div>
+
+<!-- ANALYTICS (future ready) -->
+<div class="card">
+    <h2> Reports</h2>
+    <p>View balances & transactions summary</p>
+    <a href="report.html">open report</a>
+</div>
+
+<!-- SETTINGS -->
+<div class="card">
+    <h2> Settings</h2>
+    <p>System configuration panel</p>
+    <a href="animation.html">open Settings</a>
+</div>
+
+</div>
+
+</div>
+<marquee>welcome to our pocket money system Management becouse of managing time and safety money student Pocket </marquee>
+</body>
+</html>

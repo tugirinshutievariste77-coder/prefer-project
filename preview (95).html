@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student System</title>
+
+<link rel="stylesheet"href="95.css">
+
+</head>
+
+<body>
+
+<div class="header">Student Money System</div>
+
+<div class="container">
+
+  <h3>Create Student</h3>
+
+  <input type="text" id="name" placeholder="Student Name">
+  <input type="text" id="account" placeholder="Account Number">
+  <button onclick="create()">Create</button>
+
+  <h3>Students List</h3>
+
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Account</th>
+        <th>Balance</th>
+      </tr>
+    </thead>
+    <tbody id="list"></tbody>
+  </table>
+
+</div>
+
+<script>
+
+let students = JSON.parse(localStorage.getItem("students")) || [];
+
+// gukora student
+function create(){
+  let name = document.getElementById("name").value;
+  let account = document.getElementById("account").value;
+
+  if(name === "" || account === ""){
+    alert("Shyiramo amakuru yose!");
+    return;
+  }
+
+  let student = {
+    name:name,
+    account:account,
+    balance:0,
+    history:[]
+  };
+
+  students.push(student);
+
+  localStorage.setItem("students", JSON.stringify(students));
+
+  document.getElementById("name").value="";
+  document.getElementById("account").value="";
+
+  display();
+}
+
+// kwerekana students
+function display(){
+  let list = document.getElementById("list");
+  list.innerHTML = "";
+
+  students.forEach(s => {
+    list.innerHTML += `
+      <tr>
+        <td>${s.name}</td>
+        <td>${s.account}</td>
+        <td>${s.balance}</td>
+      </tr>
+    `;
+  });
+}
+
+// load data page ifungutse
+display();
+
+</script>
+
+</body>
+</html>

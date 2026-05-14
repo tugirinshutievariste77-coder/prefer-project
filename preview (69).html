@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PREFER SYSTEM PRO</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial;
+    background:#0f172a;
+    color:white;
+}
+
+/* CENTER LOGIN */
+.center{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+
+/* CARD */
+.card{
+    background:rgba(255,255,255,0.08);
+    padding:20px;
+    border-radius:12px;
+    width:300px;
+}
+
+/* INPUT */
+input{
+    width:100%;
+    padding:10px;
+    margin-top:10px;
+    border:none;
+    border-radius:8px;
+}
+
+/* BUTTON */
+button{
+    width:100%;
+    padding:10px;
+    margin-top:10px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+.login{ background:#22c55e; color:white; }
+.deposit{ background:#22c55e; color:white; }
+.pay{ background:#3b82f6; color:white; }
+.logout{ background:red; color:white; }
+
+/* DASHBOARD */
+.container{
+    max-width:1000px;
+    margin:auto;
+    padding:20px;
+}
+
+/* TABLE */
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th,td{
+    padding:10px;
+    border-bottom:1px solid #333;
+}
+
+tr:hover{
+    background:rgba(255,255,255,0.1);
+}
+</style>
+</head>
+
+<body>
+
+<!-- 🔐 LOGIN -->
+<div id="loginPage" class="center">
+    <div class="card">
+        <h2>🔐 PREFER LOGIN</h2>
+        <input id="user" placeholder="Username">
+        <input id="pin" type="password" placeholder="PIN">
+        <button class="login" onclick="login()">Login</button>
+    </div>
+</div>
+
+<!-- 🏫 SYSTEM -->
+<div id="app" style="display:none;">
+    <div class="container">
+<script>
+
+/* 🔐 ADMIN LOGIN */
+const ADMIN_USER = "prefer";
+const ADMIN_PIN = "1234";
+
+/* CHECK LOGIN */
+function checkAuth(){
+    if(localStorage.getItem("isAdmin") === "true"){
+        document.getElementById("loginPage").style.display="none";
+        document.getElementById("app").style.display="block";
+        renderTable();
+    }
+}
+
+/* LOGIN */
+function login(){
+    let user=document.getElementById("user").value;
+    let pin=document.getElementById("pin").value;
+
+    if(user===ADMIN_USER && pin===ADMIN_PIN){
+        localStorage.setItem("isAdmin","true");
+        checkAuth();
+    }else{
+        alert("❌ Wrong credentials");
+    }
+}
+
+/* LOGOUT */
+function logout(){
+    localStorage.removeItem("isAdmin");
+    location.reload();
+}
+
+/* DATA */
+let data = JSON.parse(localStorage.getItem("preferSystem")) || createSchool();
+
+/* CREATE STUDENTS */
+function createSchool(){
+    let names=["Eric","Jean","Alice","Patrick","Yvette","Samuel"];
+    let school={classes:{S1:{students:{}}}};
+
+    for(let i=1;i<=20;i++){
+        let id="S1-STU-"+i;
+
+        school.classes.S1.students[id]={
+            id,
+            name:names[i%names.length]+" "+i,
+            balance:0,
+            history:[]
+        };
+    }
+    return school;
+}
+
+/* SAVE */
+function save(){
+    localStorage.setItem("preferSystem",JSON.stringify(data));
+    renderTable(); // 🔥 LIVE UPDATE
+}
+
+/* FIND STUDENT */
+function getStudent(id){
+    return data.classes.S1.students[id];
+}
+
+/* DEPOSIT */
+function deposit(){
+    let id=document.getElementById("studentId").value;
+    let amount=parseInt(document.getElementById("amount").value);
+
+    let s=getStudent(id);
+    if(!s) return alert("❌ Not found");
+
+    s.balance+=amount;
+    s.history.push({type:"deposit",amount});
+
+    save();
+}
+
+/* PAY */
+function pay(){
+    let id=document.getElementById("studentId").value;
+    let s=getStudent(id);
+
+    if(!s) return alert("❌ Not found");
+    if(s.balance<500) return alert("❌ No balance");
+
+    s.balance-=500;
+    s.history.push({type:"canteen",amount:500});
+
+    save();
+}
+
+/* 🔥 LIVE TABLE */
+function renderTable(){
+    let table=document.getElementById("table");
+    table.innerHTML="";
+
+    Object.values(data.classes.S1.students).forEach(s=>{
+        let tr=document.createElement("tr");
+
+        tr.innerHTML=`
+            <td>${s.id}</td>
+            <td>${s.name}</td>
+            <td>${s.balance} RWF</td>
+        `;
+
+        table.appendChild(tr);
+    });
+}
+
+/* INIT */
+checkAuth();
+
+</script>
+
+</body>
+</html>

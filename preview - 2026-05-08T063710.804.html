@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Report</title>
+
+<style>
+body{margin:0;font-family:Arial;background:#020617;color:white}
+.header{text-align:center;padding:20px}
+.container{padding:20px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px;border-bottom:1px solid gray;text-align:center}
+th{background:#2563eb}
+</style>
+</head>
+
+<body>
+
+<div class="header">📊 REPORT SYSTEM</div>
+
+<div class="container">
+
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Name</th>
+<th>Amount</th>
+<th>Source</th>
+</tr>
+</thead>
+
+<tbody id="tableBody"></tbody>
+
+</table>
+
+</div>
+
+<script>
+
+function getDB(){
+    return JSON.parse(localStorage.getItem("transactions")) || [];
+}
+
+function display(){
+
+    let db = getDB();
+    let table = document.getElementById("tableBody");
+
+    table.innerHTML = "";
+
+    db.forEach(d=>{
+
+        table.innerHTML += `
+        <tr>
+            <td>${d.type}</td>
+            <td>${d.name}</td>
+            <td>${d.amount}</td>
+            <td>${d.source}</td>
+        </tr>
+        `;
+    });
+}
+
+/* 🔥 AUTO SYNC */
+setInterval(()=>{
+    display();
+},1000);
+
+display();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Pocket Money System</title>
+  <style>/*in the body*/
+    body{
+      font-family:Arial;
+      background:rgb(17, 4, 91);
+      color:white;
+      margin:0}
+/*in title*/
+    .header{
+     padding:15px;
+  text-align:center;
+  background:#1e293b;}
+
+    .container{padding:15px;
+      display: grid;
+    grid-template-columns:(2,1fr);}
+    input,button{
+      margin:5px;
+      padding:8px;
+      border-radius:5px;
+      border:none}
+    button{background:#22c55e;
+      color:white;cursor:pointer;}
+      button:hover{
+        background-color: #012d10;
+        transition: 0.3s;transform: scale(11.05px);
+      }
+    .card{
+      padding:10px;
+      margin:10px 0;
+      border-radius:13px;background-color: rgb(3, 29, 52);
+    transition: 0.3s;transform: scale(1.05px); }
+      .card:hover
+{background-color: rgb(0, 3, 6);transform:scale(1.05px) 
+
+}    .history{background:#111827;
+      padding:10px;
+      margin-top:10px}
+      .grid{display:grid;background:rgb(10, 1, 46);
+    grid-template-columns:repeat(2,2fr);
+    gap:20px;
+}
+  </style>
+</head>
+<body>
+
+<div class="header">Pocket Money Management System</div>
+
+<div class="container">
+<div class="grid">
+  <div class="card">
+    <h3>Create Account</h3>
+    <input id="name" placeholder="Student Name">
+    <input id="account" placeholder="Account Number">
+    <button onclick="create()">Create</button>
+  </div>
+
+  <div class="card">
+    <h3>Search Account</h3>
+    <input id="search" placeholder="Account Number">
+    <button onclick="showBalance()">Check</button>
+    <p id="balance"></p>
+    <div id="history" class="history"></div>
+  </div>
+
+  <div class="card">
+    <h3>Deposit</h3>
+    <input id="dAccount" placeholder="Account">
+    <input id="dAmount" placeholder="Amount">
+    <button onclick="deposit()">Deposit</button>
+  </div>
+
+  <div class="card">
+    <h3>Withdraw</h3>
+    <input id="wAccount" placeholder="Account">
+    <input id="wAmount" placeholder="Amount">
+    <button onclick="withdraw()">Withdraw</button>
+  </div>
+
+  <div class="card">
+    <h3>Transfer</h3>
+    <input id="tFrom" placeholder="From Account">
+    <input id="tTo" placeholder="To Account of catteen">
+    <input id="tAmount" placeholder="Amount">
+    <button onclick="transfer()">Transfer</button>
+  </div>
+
+  <div class="card">
+    <h3>All Accounts</h3>
+    <div id="allAccounts" class="history">
+      <button onclick="showAll()">
+View All
+</button>
+
+<div id="allAccounts" class="history"></div></div>
+  </div>
+
+</div>
+
+</div><script>
+
+/* ADMIN SECURITY */
+
+let savedPassword =
+localStorage.getItem("password")
+|| "admin123";
+
+let inputPassword =
+prompt("Enter Admin Password");
+
+if(inputPassword !== savedPassword){
+
+    alert("Wrong Password");
+
+    window.location.href =
+    "first page full project.html";
+}
+
+
+let accounts = JSON.parse(localStorage.getItem("accounts")) || [];
+
+/* SAVE */
+function save(){
+  localStorage.setItem("accounts", JSON.stringify(accounts));
+}
+
+/* FIND ACCOUNT */
+function find(acc){
+  return accounts.find(a => a.account === acc);
+}
+
+/* CREATE ACCOUNT */
+function create(){
+  let name = document.getElementById("name").value;
+  let account = document.getElementById("account").value;
+
+  if(find(account)){
+    alert("Account already exists!");
+    return;
+  }
+
+  accounts.push({
+    name:name,
+    account:account,
+    balance:0,
+    history:[]
+  });
+
+  save();
+  alert("Account created for " + name);
+}
+
+/* SHOW BALANCE */
+function showBalance(){
+  let acc = document.getElementById("search").value;
+  let user = find(acc);
+
+  if(!user){
+    document.getElementById("balance").innerHTML = "Account not found";
+    return;
+  }
+
+  document.getElementById("balance").innerHTML =
+    "Name: " + user.name + "<br>Balance: " + user.balance;
+
+  let h = "";
+  user.history.forEach(t=>{
+    h += `<p>${t}</p>`;
+  });
+
+  document.getElementById("history").innerHTML = h;
+}
+
+/* DEPOSIT */
+function deposit(){
+  let acc = document.getElementById("dAccount").value;
+  let amount = Number(document.getElementById("dAmount").value);
+
+  let user = find(acc);
+  if(!user){ alert("Account not found"); return; }
+
+  user.balance += amount;
+  user.history.push("Deposited " + amount);
+
+  save();
+  alert("Deposit successful");
+}
+
+/* WITHDRAW */
+function withdraw(){
+  let acc = document.getElementById("wAccount").value;
+  let amount = Number(document.getElementById("wAmount").value);
+
+  let user = find(acc);
+  if(!user){ alert("Account not found"); return; }
+
+  if(user.balance < amount){
+    alert("Insufficient balance");
+    return;
+  }
+
+  user.balance -= amount;
+  user.history.push("Withdraw " + amount);
+
+  save();
+  alert("Withdraw successful");
+}
+
+/* TRANSFER */
+function transfer(){
+  let from = document.getElementById("tFrom").value;
+  let to = document.getElementById("tTo").value;
+  let amount = Number(document.getElementById("tAmount").value);
+
+  let sender = find(from);
+  let receiver = find(to);
+
+  if(!sender || !receiver){
+    alert("Account not found");
+    return;
+  }
+
+  if(sender.balance < amount){
+    alert("Insufficient balance");
+    return;
+  }
+
+  sender.balance -= amount;
+  receiver.balance += amount;
+
+  sender.history.push("Sent " + amount + " to " + to);
+  receiver.history.push("Received " + amount + " from " + from);
+
+  save();
+  alert("Transfer successful");
+}
+
+/* SHOW ALL */
+function showAll(){
+
+  let out = "";
+
+  accounts.forEach((a,index)=>{
+
+    out += `
+
+    <div class="card">
+
+      <b>${a.name}</b><br>
+
+      Account: ${a.account}<br>
+
+      Balance: ${a.balance} RWF<br><br>
+
+      <button onclick="deleteUser(${index})">
+
+      Delete User
+
+      </button>
+
+    </div>
+
+    `;
+  });
+
+  document.getElementById(
+  "allAccounts").innerHTML = out;
+}
+
+/* DELETE USER */
+function deleteUser(index){
+
+  if(confirm(
+  "Delete this user?"
+  )){
+
+    let user = accounts[index];
+
+    /* SAVE TRANSACTION */
+    let db =
+    JSON.parse(
+    localStorage.getItem(
+    "transactions")) || [];
+
+    db.push({
+
+      type:"Delete Account",
+
+      name:user.name,
+
+      account:user.account,
+
+      amount:user.balance,
+
+      source:"AI System"
+    });
+
+    localStorage.setItem(
+    "transactions",
+    JSON.stringify(db)
+    );
+
+    /* DELETE */
+    accounts.splice(index,1);
+
+    /* SAVE */
+    localStorage.setItem(
+    "accounts",
+    JSON.stringify(accounts)
+    );
+
+    localStorage.setItem(
+    "reportUpdate",
+    Date.now()
+    );
+
+    alert("User Deleted");
+
+    showAll();
+  }
+}
+
+
+function getDB(){
+    return JSON.parse(localStorage.getItem("transactions")) || [];
+}
+
+function saveDB(db){
+    localStorage.setItem("transactions", JSON.stringify(db));
+    localStorage.setItem("reportUpdate", Date.now());
+}
+</script><footer>
+<a href="first page full project.html">home</a><marquee>welcome to our pocket money system Management becouse of managing time and safety money student Pocket </marquee>
+</footer></body>
+</html>

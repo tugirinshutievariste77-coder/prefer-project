@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>School MoMo System</title>
+
+<style>
+
+body{
+    margin:0;
+    font-family:Arial;
+    background:linear-gradient(135deg,#052e16,#14532d);
+    color:white;
+}
+
+/* HEADER */
+.header{
+    text-align:center;
+    padding:20px;
+    font-size:28px;
+    font-weight:bold;
+    background:rgba(255,255,255,0.08);
+}
+
+/* CONTAINER */
+.container{
+    width:90%;
+    max-width:1200px;
+    margin:auto;
+    padding:20px;
+}
+
+/* CARD */
+.card{
+    background:rgba(255,255,255,0.08);
+    padding:20px;
+    border-radius:15px;
+    margin-bottom:20px;
+}
+
+/* INPUT */
+input{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    border:none;
+    border-radius:8px;
+    outline:none;
+}
+
+/* BUTTON */
+button{
+    width:100%;
+    padding:12px;
+    margin-top:15px;
+    border:none;
+    border-radius:8px;
+    background:#22c55e;
+    color:white;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#16a34a;
+}
+
+/* TABLE */
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+}
+
+table th{
+    background:#16a34a;
+    padding:12px;
+}
+
+table td{
+    padding:12px;
+    text-align:center;
+    background:rgba(255,255,255,0.05);
+    border-bottom:1px solid rgba(255,255,255,0.08);
+}
+
+tr:hover{
+    background:rgba(255,255,255,0.08);
+}
+
+/* SUMMARY */
+.summary{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:20px;
+    margin-bottom:20px;
+}
+
+.box{
+    background:rgba(255,255,255,0.08);
+    padding:20px;
+    border-radius:15px;
+    text-align:center;
+}
+
+.box h2{
+    margin:0;
+    color:#86efac;
+    font-size:35px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+📱 School Pocket Money MoMo System
+</div>
+
+<div class="container">
+
+<!-- SUMMARY -->
+<div class="summary">
+
+<div class="box">
+<h2 id="students">0</h2>
+<p>Total Students</p>
+</div>
+
+<div class="box">
+<h2 id="money">0 RWF</h2>
+<p>Total Money Received</p>
+</div>
+
+</div>
+
+<!-- FORM -->
+<div class="card">
+
+<h2>💰 Receive Money</h2>
+
+<input type="text"
+id="sender"
+placeholder="Parent / Sender Name">
+
+<input type="text"
+id="student"
+placeholder="Student Name">
+
+<input type="number"
+id="amount"
+placeholder="Amount">
+
+<button onclick="receiveMoney()">
+Save Transaction
+</button>
+
+</div>
+
+<!-- SEARCH -->
+<div class="card">
+
+<h2>🔍 Search Student</h2>
+
+<input type="text"
+id="search"
+placeholder="Search student..."
+onkeyup="searchStudent()">
+
+</div>
+
+<!-- TABLE -->
+<div class="card">
+
+<h2>📋 Transaction History</h2>
+
+<table>
+
+<thead>
+
+<tr>
+<th>Sender</th>
+<th>Student</th>
+<th>Amount</th>
+<th>Date</th>
+<th>Delete</th>
+</tr>
+
+</thead>
+
+<tbody id="tableBody">
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+<script>
+
+/* LOCAL STORAGE */
+let transactions =
+JSON.parse(localStorage.getItem(
+"schoolMomo")) || [];
+
+/* SAVE */
+function saveData(){
+
+    localStorage.setItem(
+    "schoolMomo",
+    JSON.stringify(transactions)
+    );
+}
+
+/* DISPLAY */
+function displayData(){
+
+    let table =
+    document.getElementById("tableBody");
+
+    table.innerHTML = "";
+
+    let totalMoney = 0;
+
+    let studentNames = [];
+
+    for(let i=0;i<transactions.length;i++){
+
+        totalMoney +=
+        transactions[i].amount;
+
+        /* COUNT STUDENTS */
+        if(!studentNames.includes(
+        transactions[i].student)){
+
+            studentNames.push(
+            transactions[i].student);
+        }
+
+        table.innerHTML += `
+
+        <tr>
+
+        <td>
+        ${transactions[i].sender}
+        </td>
+
+        <td>
+        ${transactions[i].student}
+        </td>
+
+        <td>
+        ${transactions[i].amount} RWF
+        </td>
+
+        <td>
+        ${transactions[i].date}
+        </td>
+
+        <td>
+        <button onclick="deleteRow(${i})">
+        Delete
+        </button>
+        </td>
+
+        </tr>
+
+        `;
+    }
+
+    document.getElementById(
+    "students").innerHTML =
+    studentNames.length;
+
+    document.getElementById(
+    "money").innerHTML =
+    totalMoney + " RWF";
+}
+
+/* RECEIVE MONEY */
+function receiveMoney(){
+
+    let sender =
+    document.getElementById(
+    "sender").value;
+
+    let student =
+    document.getElementById(
+    "student").value;
+
+    let amount =
+    Number(document.getElementById(
+    "amount").value);
+
+    if(sender == "" ||
+       student == "" ||
+       amount <= 0){
+
+        alert("Fill all fields");
+
+        return;
+    }
+
+    let today =
+    new Date().toLocaleDateString();
+
+    transactions.push({
+
+        sender:sender,
+        student:student,
+        amount:amount,
+        date:today
+
+    });
+
+    saveData();
+
+    displayData();
+
+    alert("Transaction Saved");
+
+    document.getElementById(
+    "sender").value = "";
+
+    document.getElementById(
+    "student").value = "";
+
+    document.getElementById(
+    "amount").value = "";
+}
+
+/* SEARCH */
+function searchStudent(){
+
+    let input =
+    document.getElementById(
+    "search").value.toLowerCase();
+
+    let rows =
+    document.querySelectorAll(
+    "#tableBody tr");
+
+    for(let i=0;i<rows.length;i++){
+
+        let student =
+        rows[i].children[1]
+        .innerText.toLowerCase();
+
+        if(student.includes(input)){
+
+            rows[i].style.display = "";
+
+        }
+        else{
+
+            rows[i].style.display = "none";
+        }
+    }
+}
+
+/* DELETE */
+function deleteRow(index){
+
+    if(confirm(
+    "Delete this transaction?")){
+
+        transactions.splice(index,1);
+
+        saveData();
+
+        displayData();
+    }
+}
+
+/* START */
+displayData();function syncReport(){
+    localStorage.setItem("reportUpdate", Date.now());
+}
+function getDB(){
+    return JSON.parse(localStorage.getItem("transactions")) || [];
+}
+
+function saveDB(db){
+    localStorage.setItem("transactions", JSON.stringify(db));
+    localStorage.setItem("reportUpdate", Date.now());
+}function depositMoney(){
+
+    let amount = Number(document.getElementById("depositAmount").value);
+
+    let db = getDB();
+
+    db.push({
+        type:"Deposit",
+        name:"MoMo",
+        amount:amount,
+        source:"momo"
+    });
+
+    saveDB(db);
+    alert("Deposit saved");
+}function withdrawMoney(){
+
+    let amount = Number(document.getElementById("withdrawAmount").value);
+
+    let db = getDB();
+
+    db.push({
+        type:"Withdraw",
+        name:"MoMo",
+        amount:amount,
+        source:"momo"
+    });
+
+    saveDB(db);
+    alert("Withdraw saved");
+}function transferMoney(){
+
+    let receiver = document.getElementById("receiver").value;
+    let amount = Number(document.getElementById("transferAmount").value);
+
+    let db = getDB();
+
+    db.push({
+        type:"Transfer",
+        name:receiver,
+        amount:amount,
+        source:"momo"
+    });
+
+    saveDB(db);
+    alert("Transfer saved");
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Smart System</title>
+
+<style>
+body{
+  margin:0;
+  font-family:'arial';
+  background:#0f172a;
+  color:white;
+}
+.header{
+  background:#020617;
+  padding:15px;
+  font-size:20px;
+  text-align:center;
+}
+
+/* LAYOUT */
+.layout{
+  display:flex;
+}
+
+/* SIDEBAR */
+.sidebar{
+  width:200px;
+  background:#0b1220;
+  height:100vh;
+  padding:10px;
+}
+
+.sidebar button{
+  width:100%;
+  margin:5px 0;
+  padding:10px;
+  background:#38bdf8;
+  border:none;
+  cursor:pointer;
+}
+
+/* MAIN */
+.main{
+  flex:1;
+  padding:20px;
+}
+
+/* GRID */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:15px;
+}
+
+.card{
+  background:#1e293b;
+  padding:15px;
+  border-radius:10px;
+  margin-top:10px;
+}
+
+/* INPUTS */
+input{
+  width:100%;
+  padding:8px;
+  margin-top:5px;
+}
+
+/* BUTTON */
+button.action{
+  margin-top:10px;
+  width:100%;
+  padding:10px;
+  background:#22c55e;
+  border:none;
+  cursor:pointer;
+}
+
+/* HIDDEN */
+.hidden{display:none}
+
+/* BALANCE */
+.balance{
+  font-size:22px;
+  color:#22c55e;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">💳 Smart Dashboard</div>
+
+<div class="layout">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <button onclick="show('home')">🏠 Home</button>
+  <button onclick="show('create')">➕ Create</button>
+  <button onclick="show('deposit')">💰 Deposit</button>
+  <button onclick="show('withdraw')">💸 Withdraw</button>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- HOME -->
+  <div id="home" class="page">
+    <h2>Dashboard</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>Total Accounts</h3>
+        <p id="total">0</p>
+      </div>
+
+      <div class="card">
+        <h3>Total Balance</h3>
+        <p id="totalBalance">0 RWF</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- CREATE -->
+  <div id="create" class="page hidden">
+    <div class="card">
+      <h3>Create Account</h3>
+      <input id="name" placeholder="Name">
+      <input id="account" placeholder="Account">
+      <button class="action" onclick="create()">Create</button>
+    </div>
+  </div>
+
+  <!-- DEPOSIT -->
+  <div id="deposit" class="page hidden">
+    <div class="card">
+      <h3>Deposit</h3>
+      <input id="dAcc" placeholder="Account">
+      <input id="dAmount" placeholder="Amount">
+      <button class="action" onclick="deposit()">Deposit</button>
+    </div>
+  </div>
+
+  <!-- WITHDRAW -->
+  <div id="withdraw" class="page hidden">
+    <div class="card">
+      <h3>Withdraw</h3>
+      <input id="wAcc" placeholder="Account">
+      <input id="wAmount" placeholder="Amount">
+      <button class="action" onclick="withdraw()">Withdraw</button>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script>
+
+let accounts = [];
+
+/* SWITCH PAGE */
+function show(page){
+  document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
+  document.getElementById(page).classList.remove("hidden");
+}
+
+/* CREATE */
+function create(){
+  let name = document.getElementById("name").value;
+  let acc = document.getElementById("account").value;
+
+  accounts.push({name, acc, balance:0});
+  alert("Account created");
+  update();
+}
+
+/* FIND */
+function find(acc){
+  return accounts.find(a=>a.acc===acc);
+}
+
+/* DEPOSIT */
+function deposit(){
+  let acc = document.getElementById("dAcc").value;
+  let amt = Number(document.getElementById("dAmount").value);
+
+  let a = find(acc);
+  if(!a){ alert("Not found"); return; }
+
+  a.balance += amt;
+  update();
+}
+
+/* WITHDRAW */
+function withdraw(){
+  let acc = document.getElementById("wAcc").value;
+  let amt = Number(document.getElementById("wAmount").value);
+
+  let a = find(acc);
+  if(!a){ alert("Not found"); return; }
+
+  if(a.balance < amt){
+    alert("Insufficient balance");
+    return;
+  }
+
+  a.balance -= amt;
+  update();
+}
+
+/* UPDATE DASHBOARD */
+function update(){
+  document.getElementById("total").innerText = accounts.length;
+
+  let total = 0;
+  accounts.forEach(a=> total += a.balance);
+
+  document.getElementById("totalBalance").innerText = total + " RWF";
+}
+
+</script>
+
+</body>
+</html>
